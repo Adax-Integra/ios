@@ -49,3 +49,7 @@ struct ExternalUserProfile: Identifiable, Decodable {
     let municipality: String?
   }
 }
+
+struct DeleteExternalUserResult: Decodable {
+  let userId: String?
+}

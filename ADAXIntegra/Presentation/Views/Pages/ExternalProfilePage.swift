@@ -14,6 +14,7 @@ struct ExternalProfilePage: View {
   @State private var showReview = false
   @State private var statusOverride: VerificationStatus?
   @EnvironmentObject private var session: AuthSession
+  @Environment(\.dismiss) private var dismiss
 
   init(userId: String) {
     self.userId = userId
@@ -56,6 +57,18 @@ struct ExternalProfilePage: View {
                 viewModel.startEditing()
               }
             }
+
+            Button {
+              viewModel.isShowingDeleteConfirmation = true
+            } label: {
+              DangerMenuRow(
+                icon: "trash",
+                title: "Eliminar cuenta",
+                subtitle: "Se borran sus datos, expediente y casos"
+              )
+            }
+            .buttonStyle(.plain)
+            .disabled(viewModel.isDeleting)
           }
         }
         .padding(20)
@@ -70,6 +83,19 @@ struct ExternalProfilePage: View {
       VerificationReviewPage(userId: userId) { newStatus in
         statusOverride = newStatus
       }
+    }
+    .confirmDialog(
+      isPresented: $viewModel.isShowingDeleteConfirmation,
+      title: "Eliminar cuenta",
+      highlight: viewModel.displayName,
+      message:
+        "Se eliminarán la cuenta, el expediente, los casos y los documentos. Esta acción no se puede deshacer.",
+      confirmTitle: "Eliminar"
+    ) {
+      Task { await viewModel.deleteAccount() }
+    }
+    .onChange(of: viewModel.isDeleted) { _, isDeleted in
+      if isDeleted { dismiss() }
     }
     .successScreen(
       isPresented: $viewModel.isShowingSuccess,

@@ -34,6 +34,9 @@ final class ExternalProfileViewModel: ObservableObject {
   @Published var isEditing = false
   @Published var isShowingConfirmation = false
   @Published var isShowingSuccess = false
+  @Published var isShowingDeleteConfirmation = false
+  @Published var isDeleting = false
+  @Published var isDeleted = false
   @Published var errorMessage: String?
 
   // Email that the backend answered as already registered (409)
@@ -41,6 +44,7 @@ final class ExternalProfileViewModel: ObservableObject {
 
   private let getExternalProfileUseCase: GetExternalProfileUseCaseProtocol
   private let updateExternalProfileUseCase: UpdateExternalProfileUseCaseProtocol
+  private let deleteExternalUserUseCase: DeleteExternalUserUseCaseProtocol
   private let countryRepository: CountryRepository
   private let userId: String
 
@@ -63,6 +67,7 @@ final class ExternalProfileViewModel: ObservableObject {
     userId: String,
     getExternalProfileUseCase: GetExternalProfileUseCaseProtocol? = nil,
     updateExternalProfileUseCase: UpdateExternalProfileUseCaseProtocol? = nil,
+    deleteExternalUserUseCase: DeleteExternalUserUseCaseProtocol? = nil,
     countryRepository: CountryRepository? = nil
   ) {
     self.userId = userId
@@ -72,6 +77,8 @@ final class ExternalProfileViewModel: ObservableObject {
       getExternalProfileUseCase ?? GetExternalProfileUseCase(dataRepository: repository)
     self.updateExternalProfileUseCase =
       updateExternalProfileUseCase ?? UpdateExternalProfileUseCase(dataRepository: repository)
+    self.deleteExternalUserUseCase =
+      deleteExternalUserUseCase ?? DeleteExternalUserUseCase(dataRepository: repository)
     self.countryRepository =
       countryRepository ?? CachedCountryRepository(remote: RemoteCountryRepository())
   }
@@ -253,6 +260,24 @@ final class ExternalProfileViewModel: ObservableObject {
     }
 
     isSaving = false
+  }
+
+  func deleteAccount() async {
+    isDeleting = true
+    errorMessage = nil
+
+    do {
+      try await deleteExternalUserUseCase.deleteExternalUser(for: userId)
+      isDeleted = true
+    } catch APIError.server(403, _) {
+      errorMessage = "No tienes permiso para eliminar esta cuenta."
+    } catch APIError.server(404, _) {
+      errorMessage = "La cuenta de la externa no está disponible."
+    } catch {
+      errorMessage = "No pudimos eliminar la cuenta. Intenta de nuevo más tarde."
+    }
+
+    isDeleting = false
   }
 
   // Private
