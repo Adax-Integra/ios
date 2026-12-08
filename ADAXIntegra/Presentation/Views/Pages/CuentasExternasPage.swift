@@ -124,19 +124,15 @@ struct CuentasExternasPage: View {
     }
   }
 
-  // Only active accounts open G-07. Inactive ones are shown but can not be opened
-  @ViewBuilder
+  // Inactive accounts open G-07 too, but only to delete them
   private func userRow(_ item: ExternalUserListItem) -> some View {
-    if item.isActive {
-      NavigationLink {
-        ExternalProfilePage(userId: item.id)
-      } label: {
-        ExternalUserCard(item: item, showsStatus: viewModel.statusFilter == "all")
-      }
-      .buttonStyle(.plain)
-    } else {
-      ExternalUserCard(item: item, showsStatus: true)
+    NavigationLink {
+      ExternalProfilePage(userId: item.id)
+    } label: {
+      ExternalUserCard(
+        item: item, showsStatus: !item.isActive || viewModel.statusFilter == "all")
     }
+    .buttonStyle(.plain)
   }
 
   private var emptyCard: some View {

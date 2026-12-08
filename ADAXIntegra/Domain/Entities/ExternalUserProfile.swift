@@ -11,12 +11,14 @@ import Foundation
 struct ExternalUserProfile: Identifiable, Decodable {
   let id: String
   let verificationStatus: String?
+  let isActive: Bool?
   let profile: PersonalData?
   let address: AddressData?
 
   enum CodingKeys: String, CodingKey {
     case id = "user_id"
     case verificationStatus = "verification_status"
+    case isActive = "is_active"
     case profile
     case address
   }
@@ -48,4 +50,8 @@ struct ExternalUserProfile: Identifiable, Decodable {
     let state: String?
     let municipality: String?
   }
+}
+
+struct DeleteExternalUserResult: Decodable {
+  let userId: String?
 }
