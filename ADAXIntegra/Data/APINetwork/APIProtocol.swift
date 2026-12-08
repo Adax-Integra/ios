@@ -40,6 +40,25 @@ struct APIProtocol {
     }
   }
 
+  static func delete<T: Decodable>(
+    _ path: String,
+    as type: T.Type
+  ) async throws -> T {
+    return try await withCheckedThrowingContinuation { continuation in
+      AF.request(APIConfig.baseURL + path, method: .delete, headers: authHeaders)
+        .validate()
+        .responseDecodable(of: T.self) { response in
+          switch response.result {
+          case .success(let value):
+            continuation.resume(returning: value)
+          case .failure(let error):
+            continuation.resume(
+              throwing: mapError(error, response: response.response, data: response.data))
+          }
+        }
+    }
+  }
+
   static func post<Body: Encodable, T: Decodable>(
     _ path: String,
     body: Body,
