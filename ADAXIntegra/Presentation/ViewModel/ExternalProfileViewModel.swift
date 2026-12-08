@@ -85,6 +85,10 @@ final class ExternalProfileViewModel: ObservableObject {
 
   // Values for the views
 
+  var isActive: Bool {
+    profile?.isActive ?? true
+  }
+
   var displayName: String {
     let name = profile?.profile?.name ?? ""
     let lastName = profile?.profile?.lastName ?? ""

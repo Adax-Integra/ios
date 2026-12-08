@@ -46,13 +46,13 @@ struct ExternalProfilePage: View {
             contactSection
             addressSection
 
-            if verification == .enRevision {
+            if viewModel.isActive && verification == .enRevision {
               PrimaryButton(customHeight: 20, title: "Revisar verificación", isDisabled: false) {
                 showReview = true
               }
             }
 
-            if session.roles.contains("admin") {
+            if viewModel.isActive && session.roles.contains("admin") {
               PrimaryButton(customHeight: 20, title: "Editar datos", isDisabled: false) {
                 viewModel.startEditing()
               }
