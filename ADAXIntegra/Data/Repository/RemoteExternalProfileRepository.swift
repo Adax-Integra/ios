@@ -25,4 +25,10 @@ struct RemoteExternalProfileRepository: ExternalProfileRepository {
       as: APIResponse<ExternalUserProfile>.self)
     return response.data
   }
+
+  func deleteExternalUser(for userId: String) async throws {
+    _ = try await APIProtocol.delete(
+      "/internal-users/external-users/\(userId)",
+      as: APIResponse<DeleteExternalUserResult>.self)
+  }
 }

@@ -22,8 +22,7 @@ struct ProfilePage: View {
   }
 
   private var canDeactivate: Bool {
-    !session.roles.contains("admin")
-      && (session.roles.contains("external") || session.roles.contains("internal"))
+    session.roles.contains("internal") && !session.roles.contains("admin")
   }
 
   var body: some View {
@@ -130,23 +129,35 @@ struct ProfilePage: View {
         }
       }
 
-      if canDeactivate {
+      if isExternal || canDeactivate {
         Text("Acciones")
           .font(.system(size: 15, weight: .semibold))
           .foregroundColor(Color("OnBackground"))
           .padding(.top, 8)
 
-        Button {
-          showDeactivateConfirmation = true
-        } label: {
-          DangerMenuRow(
-            icon: "trash",
-            title: "Desactivar cuenta",
-            subtitle: "Esta acción no se puede deshacer"
-          )
+        if isExternal {
+          Link(destination: URL(string: "https://adaxdigitales.com/adax-integra/delete-data")!) {
+            DangerMenuRow(
+              icon: "person.crop.circle.badge.xmark",
+              title: "Eliminar cuenta",
+              subtitle: "Solicitar la eliminación de tu cuenta"
+            )
+          }
         }
-        .buttonStyle(.plain)
-        .disabled(isDeactivating)
+
+        if canDeactivate {
+          Button {
+            showDeactivateConfirmation = true
+          } label: {
+            DangerMenuRow(
+              icon: "trash",
+              title: "Desactivar cuenta",
+              subtitle: "Esta acción no se puede deshacer"
+            )
+          }
+          .buttonStyle(.plain)
+          .disabled(isDeactivating)
+        }
       }
 
       Spacer()
