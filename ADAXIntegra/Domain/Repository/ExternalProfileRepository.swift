@@ -12,4 +12,6 @@ protocol ExternalProfileRepository {
 
   func updateExternalProfile(for userId: String, with request: UpdateExternalProfileRequest)
     async throws -> ExternalUserProfile
+
+  func deleteExternalUser(for userId: String) async throws
 }
