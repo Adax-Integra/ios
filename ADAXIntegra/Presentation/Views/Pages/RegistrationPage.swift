@@ -37,9 +37,6 @@ struct RegistrationPage: View {
         dismiss()
       },
       registerAction: {
-        guard let countryCode else {
-          return
-        }
         // calls the account creation method
         // sends the values from the form to the ViewModel
         Task {
@@ -47,7 +44,7 @@ struct RegistrationPage: View {
             name: name,
             lastName: lastName,
             email: email,
-            countryCode: countryCode,
+            countryCode: countryCode ?? "",  // ignored by the backend when the phone is empty
             phone: phoneNumber,
             password: password,
             confirmPassword: confirmPassword

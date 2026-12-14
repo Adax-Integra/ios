@@ -66,9 +66,10 @@ struct RegistrationForm: View {
   // enables registration if all fields contain valid data
   private var isFormValid: Bool {
     isNameValid && isEmailValid
-      && countryCode != nil
-      && phoneNumber.count == 10
-      && phoneNumber.allSatisfy { $0.isASCII && $0.isNumber }
+      // phone is optional (App Store guideline 5.1.1(v)), but if typed it must be valid
+      && (phoneNumber.isEmpty
+        || (countryCode != nil && phoneNumber.count == 10
+          && phoneNumber.allSatisfy { $0.isASCII && $0.isNumber }))
       && isPasswordValid
       && password == confirmPassword
   }
@@ -123,6 +124,7 @@ struct RegistrationForm: View {
       // phone field
       VStack(alignment: .leading, spacing: 6) {
         PhoneField(
+          title: "Teléfono celular (opcional)",
           countryCodes: countryCodes,
           countryCode: $countryCode,
           phone: $phoneNumber

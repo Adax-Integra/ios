@@ -69,6 +69,20 @@ class AuthSession: ObservableObject {
     }
   }
 
+  // An external user deletes her own account and all her data (App Store 5.1.1(v))
+  func deleteAccount() async -> Bool {
+    guard let userId else { return false }
+    do {
+      try await DeleteExternalUserUseCase(dataRepository: RemoteExternalProfileRepository())
+        .deleteExternalUser(for: userId)
+      clearSession()
+      return true
+    } catch {
+      debugPrint(error)
+      return false
+    }
+  }
+
   private func clearSession() {
     token = nil
     userId = nil
