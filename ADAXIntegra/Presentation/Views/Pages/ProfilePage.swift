@@ -14,6 +14,9 @@ struct ProfilePage: View {
   @State private var showDeactivateConfirmation = false
   @State private var showDeactivateError = false
   @State private var isDeactivating = false
+  @State private var showDeleteConfirmation = false
+  @State private var showDeleteError = false
+  @State private var isDeleting = false
 
   // Same rule as ViewAndEditProfileViewModel: staff roles take precedence
   private var isExternal: Bool {
@@ -39,7 +42,8 @@ struct ProfilePage: View {
             .multilineTextAlignment(.center)
             .padding(20)
         } else if viewModel.profile != nil {
-          content
+          // scrolls so "Cerrar sesión" is reachable on short screens (iPhone SE, iPad windows)
+          ScrollView { content }
         }
       }
       .toolbar(.hidden, for: .navigationBar)
@@ -67,6 +71,26 @@ struct ProfilePage: View {
             showDeactivateError = true
           }
         }
+      }
+      .confirmDialog(
+        isPresented: $showDeleteConfirmation,
+        title: "Eliminar cuenta",
+        message:
+          "Se eliminarán tu cuenta, tu expediente, tus casos y tus documentos. Esta acción no se puede deshacer.",
+        confirmTitle: "Eliminar"
+      ) {
+        isDeleting = true
+        Task {
+          if !(await session.deleteAccount()) {
+            isDeleting = false
+            showDeleteError = true
+          }
+        }
+      }
+      .alert("No se pudo eliminar la cuenta", isPresented: $showDeleteError) {
+        Button("Entendido", role: .cancel) {}
+      } message: {
+        Text("Revisa tu conexión e inténtalo de nuevo.")
       }
       .alert("No se pudo desactivar la cuenta", isPresented: $showDeactivateError) {
         Button("Entendido", role: .cancel) {}
@@ -129,6 +153,15 @@ struct ProfilePage: View {
         }
       }
 
+      // App Store 5.1.1(i): the privacy notice must stay reachable after consent
+      Link(destination: URL(string: "https://adaxdigitales.com/aviso-de-privacidad/adax-integra")!) {
+        MenuRow(
+          icon: "hand.raised",
+          title: "Aviso de privacidad",
+          subtitle: "Cómo usamos y protegemos tus datos"
+        )
+      }
+
       if isExternal || canDeactivate {
         Text("Acciones")
           .font(.system(size: 15, weight: .semibold))
@@ -136,13 +169,17 @@ struct ProfilePage: View {
           .padding(.top, 8)
 
         if isExternal {
-          Link(destination: URL(string: "https://adaxdigitales.com/adax-integra/delete-data")!) {
+          Button {
+            showDeleteConfirmation = true
+          } label: {
             DangerMenuRow(
               icon: "person.crop.circle.badge.xmark",
               title: "Eliminar cuenta",
-              subtitle: "Solicitar la eliminación de tu cuenta"
+              subtitle: "Borra tu cuenta y todos tus datos"
             )
           }
+          .buttonStyle(.plain)
+          .disabled(isDeleting)
         }
 
         if canDeactivate {
