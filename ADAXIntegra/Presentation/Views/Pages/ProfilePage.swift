@@ -42,7 +42,8 @@ struct ProfilePage: View {
             .multilineTextAlignment(.center)
             .padding(20)
         } else if viewModel.profile != nil {
-          content
+          // scrolls so "Cerrar sesión" is reachable on short screens (iPhone SE, iPad windows)
+          ScrollView { content }
         }
       }
       .toolbar(.hidden, for: .navigationBar)
