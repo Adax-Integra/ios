@@ -27,6 +27,9 @@ private struct BackToolbarButtonModifier: ViewModifier {
           .accessibilityLabel("Regresar")
         }
       }
+      // solid bar so scrolled content never slides under the back button (small windows, iPad)
+      .toolbarBackground(Color("Background"), for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
   }
 }
 
