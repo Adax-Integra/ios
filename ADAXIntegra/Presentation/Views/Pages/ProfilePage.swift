@@ -153,6 +153,15 @@ struct ProfilePage: View {
         }
       }
 
+      // App Store 5.1.1(i): the privacy notice must stay reachable after consent
+      Link(destination: URL(string: "https://adaxdigitales.com/aviso-de-privacidad/adax-integra")!) {
+        MenuRow(
+          icon: "hand.raised",
+          title: "Aviso de privacidad",
+          subtitle: "Cómo usamos y protegemos tus datos"
+        )
+      }
+
       if isExternal || canDeactivate {
         Text("Acciones")
           .font(.system(size: 15, weight: .semibold))
